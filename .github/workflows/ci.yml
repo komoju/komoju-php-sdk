@@ -6,7 +6,7 @@ on:
 
 jobs:
   validate:
-    runs-on: [self-hosted, public-release]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -17,5 +17,11 @@ jobs:
         with:
           php-version: '8.2'
           tools: composer:2.9.8
+        env:
+          update: 'true'
+      - name: Verify patched PHP runtime
+        run: |
+          php --version
+          php -r 'exit(PHP_VERSION_ID >= 80237 && PHP_VERSION_ID < 80300 ? 0 : 1);'
       - run: composer validate --strict
       - run: find lib -name "*.php" -print0 | xargs -0 -n1 php -l
